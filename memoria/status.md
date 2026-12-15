@@ -11,3 +11,6 @@
 
 - 14/12/2026: Next 14.2.5 (alerta crítico) atualizado para 16.4.6; `params` do blog ajustado.
   Não verificado: chat/secretária (Anthropic), envio de lead (Resend/Sheets), WhatsApp, pixels e produção.
+- 15/12/2026: `/migracao-sistemas-legados/` voltou a declarar a imagem de compartilhamento (o Next 16 não a herda
+  quando a página define `openGraph`/`twitter` próprios); coberto no teste de fumaça.
+  Já faltava na main e segue pendente: `/sistema-sob-medida/` sem `og:image` e `twitter:image`; artigos do blog sem `og:image`.

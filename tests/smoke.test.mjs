@@ -58,6 +58,20 @@ for (const rota of ['/opengraph-image', '/twitter-image']) {
   })
 }
 
+// O layout desta página tem openGraph e twitter próprios: sem `images` ali, o Next 16 não herda a imagem da raiz.
+for (const [tag, atributo] of [['og:image', 'property'], ['twitter:image', 'name']]) {
+  test(`/migracao-sistemas-legados/ declara ${tag} e a imagem abre`, async () => {
+    const html = await (await fetch(`${BASE}/migracao-sistemas-legados/`)).text()
+    const urls = [...html.matchAll(new RegExp(`<meta ${atributo}="${tag}" content="([^"]+)"`, 'g'))].map(m => m[1])
+    assert.equal(urls.length, 1, `esperada uma ${tag}, encontradas ${urls.length}`)
+    // A URL aponta para o domínio de produção; o caminho é conferido no build local.
+    const { pathname, search } = new URL(urls[0].replaceAll('&amp;', '&'))
+    const res = await fetch(BASE + pathname + search)
+    assert.equal(res.status, 200)
+    assert.equal(res.headers.get('content-type'), 'image/png')
+  })
+}
+
 test('webhook do WhatsApp confere o token de verificação', async () => {
   const url = token => `${BASE}/api/whatsapp/?hub.mode=subscribe&hub.verify_token=${token}&hub.challenge=abc`
   const certo = await fetch(url('teste'))
