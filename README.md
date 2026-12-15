@@ -1,7 +1,7 @@
 # ScantelburyDevs — Website
 
 Site institucional da ScantelburyDevs.  
-Stack: **Next.js 14 + TypeScript + Tailwind CSS**
+Stack: **Next.js 16 + TypeScript + Tailwind CSS**
 
 ## Estrutura
 
