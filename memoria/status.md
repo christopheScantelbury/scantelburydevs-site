@@ -14,3 +14,5 @@
 - 15/12/2026: `/migracao-sistemas-legados/` voltou a declarar a imagem de compartilhamento (o Next 16 não a herda
   quando a página define `openGraph`/`twitter` próprios); coberto no teste de fumaça.
   Já faltava na main e segue pendente: `/sistema-sob-medida/` sem `og:image` e `twitter:image`; artigos do blog sem `og:image`.
+- 15/12/2026: página nova `/para-agencias/` (programação para agências), no sitemap e no teste de fumaça. Fora do menu
+  e do rodapé de propósito: o acesso é pelo link das mensagens.
