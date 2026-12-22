@@ -16,3 +16,6 @@
   Já faltava na main e segue pendente: `/sistema-sob-medida/` sem `og:image` e `twitter:image`; artigos do blog sem `og:image`.
 - 15/12/2026: página nova `/para-agencias/` (programação para agências), no sitemap e no teste de fumaça. Fora do menu
   e do rodapé de propósito: o acesso é pelo link das mensagens.
+- 22/12/2026: página nova `/terminar-sistema-feito-com-ia/`, destino da campanha do Google (plano no ia-pessoal), no sitemap,
+  no rodapé e no teste de fumaça. O lead do formulário leva os parâmetros do anúncio (`campaign`) no e-mail, e `/api/lead`
+  passou a responder 502 quando o Resend recusa o envio. Falta: preço da análise e IDs do Google Ads.
