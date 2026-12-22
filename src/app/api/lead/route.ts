@@ -12,6 +12,7 @@ type LeadInput = {
   message?: string
   lang?: string
   source?: string
+  campaign?: string
 }
 
 function esc(s: string) {
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
   const message = (body.message || '').toString().slice(0, 4000)
   const lang = (body.lang || 'pt').toString().slice(0, 5)
   const source = (body.source || 'form').toString().slice(0, 40)
+  const campaign = (body.campaign || '').toString().slice(0, 500)
 
   // Sem Resend configurado: não falha o fluxo do cliente, só não notifica.
   if (!process.env.RESEND_API_KEY) {
@@ -52,6 +54,7 @@ export async function POST(req: NextRequest) {
           <tr><td style="font-weight:600">Tipo de projeto</td><td>${esc(type)}</td></tr>
           <tr><td style="font-weight:600">Idioma</td><td>${esc(lang)}</td></tr>
           <tr><td style="font-weight:600">Origem</td><td>${esc(source)}</td></tr>
+          ${campaign ? `<tr><td style="font-weight:600">Campanha</td><td style="word-break:break-all">${esc(campaign)}</td></tr>` : ''}
         </table>
         <h3 style="margin:18px 0 6px;color:#333">Mensagem</h3>
         <pre style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:16px;white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(message) || '(sem mensagem)'}</pre>
@@ -64,13 +67,15 @@ export async function POST(req: NextRequest) {
   `
 
   try {
-    await resend.emails.send({
+    // O Resend devolve a falha em `error`, sem lançar exceção.
+    const { error } = await resend.emails.send({
       from: 'ScantelburyDevs Site <onboarding@resend.dev>',
       to: ['christophescantelbury@gmail.com'],
       replyTo: email || undefined,
       subject: `🎯 Novo lead (${type}) — ${name}`,
       html,
     })
+    if (error) throw new Error(error.message)
   } catch {
     return NextResponse.json({ ok: false, notified: false }, { status: 502 })
   }

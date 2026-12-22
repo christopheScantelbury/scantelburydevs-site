@@ -16,6 +16,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'API de NFS-e Nacional', href: '/#nfse' },
       { label: 'Sistema sob medida', href: '/sistema-sob-medida' },
+      { label: 'Terminar sistema feito com IA', href: '/terminar-sistema-feito-com-ia' },
       { label: 'Migração de legado', href: '/migracao-sistemas-legados' },
     ],
   },

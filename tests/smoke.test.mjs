@@ -29,7 +29,7 @@ before(async () => {
 
 after(() => servidor?.kill())
 
-for (const rota of ['/', '/blog/', '/cases/', '/sistema-sob-medida/', '/migracao-sistemas-legados/', '/para-agencias/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']) {
+for (const rota of ['/', '/blog/', '/cases/', '/sistema-sob-medida/', '/migracao-sistemas-legados/', '/para-agencias/', '/terminar-sistema-feito-com-ia/', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']) {
   test(`GET ${rota} responde 200`, async () => {
     assert.equal((await fetch(BASE + rota)).status, 200)
   })
