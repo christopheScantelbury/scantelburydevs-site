@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui'
 import { Input, Textarea, Select } from '@/components/ui'
 import { useState, useRef, useEffect } from 'react'
 import { trackLead, trackContact, trackChatOpen } from '@/lib/analytics'
+import { campanhaDaUrl, parametrosDaCampanha } from '@/lib/campanha'
 import { useProactiveChat } from '@/lib/useProactiveChat'
 import { ProductShowcase } from '@/components/ProductShowcase'
 import { MobileShowcase } from '@/components/MobileShowcase'
@@ -29,7 +30,7 @@ const t = {
     title2:  { pt: 'para empresas de software.', en: 'for software companies.' },
     sub:     { pt: 'Integração de NFS-e Nacional para o seu sistema em até 10 dias úteis, via API, com conexão direta à Receita Federal. A mesma engenharia que constrói, lança e opera os nossos próprios produtos.', en: 'NFS-e Nacional (Brazil\'s national service e-invoice) integrated into your system in up to 10 business days, via API, with a direct connection to Receita Federal, the federal revenue service. The same engineering that builds, ships and operates our own products.' },
     cta1:    { pt: 'Falar sobre a integração', en: 'Talk about the integration' },
-    cta2:    { pt: 'Ver a API do NotaFácil', en: 'See the NotaFácil API' },
+    cta2:    { pt: 'Testar sem cadastro', en: 'Try it without signing up' },
     stat1l:  { pt: 'Anos em produção', en: 'Years in production' },
     stat2l:  { pt: 'Produtos no ar', en: 'Products live' },
     stat3l:  { pt: 'Atendimento remoto', en: 'Remote, Brazil-wide' },
@@ -50,6 +51,12 @@ const t = {
     cta:     { pt: 'Falar sobre a integração', en: 'Talk about the integration' },
     sandbox: { pt: 'Testar no sandbox', en: 'Try the sandbox' },
     docs:    { pt: 'Documentação', en: 'Documentation' },
+    q1t: { pt: 'Quanto custa', en: 'Pricing' },
+    q1d: { pt: 'R$ 0,89 por nota emitida em produção, sem mensalidade. Se quiser que a gente faça a integração no seu sistema, o valor é fechado antes de começar.', en: 'R$ 0.89 per invoice issued in production, no monthly fee. If you want us to build the integration into your system, the price is agreed before we start.' },
+    q2t: { pt: 'Quais cidades', en: 'Which cities' },
+    q2d: { pt: 'As que usam a NFS-e Nacional. Prefeitura que só aceita nota no sistema próprio fica de fora; diga quais cidades seus clientes usam e a gente confere.', en: 'Those using NFS-e Nacional. Cities that only accept invoices through their own system are not covered; tell us which cities your customers are in and we will check.' },
+    q3t: { pt: 'O que você precisa ter', en: 'What you need' },
+    q3d: { pt: 'O certificado digital A1 de cada empresa que vai emitir. Ele fica cifrado e só é aberto na memória, na hora de assinar a nota.', en: 'The A1 digital certificate of each company that will issue invoices. It is stored encrypted and only opened in memory, when signing the invoice.' },
     hook:    { pt: '→ webhook nfse.autorizada com o número da nota, PDF e XML', en: '→ nfse.autorizada webhook with the invoice number, PDF and XML' },
   },
   stack: {
@@ -344,7 +351,13 @@ export default function Home() {
   const [lang, setLangState] = useState<Lang>('pt')
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
+  const [campanha, setCampanha] = useState('') // '?utm_source=...' ou vazio
   const tx = (obj: { pt: string; en: string }) => obj[lang]
+
+  useEffect(() => {
+    const parametros = parametrosDaCampanha().toString()
+    if (parametros) setCampanha(`?${parametros}`)
+  }, [])
 
   // ── Idioma: aceita ?lang=en (link compartilhável), lembra a escolha no
   //    navegador e mantém o atributo lang do <html> coerente com o conteúdo. ──
@@ -451,7 +464,7 @@ export default function Home() {
     fetch('/api/lead', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, type, message: msg, lang, source: 'form' }),
+      body: JSON.stringify({ name, email, type, message: msg, lang, source: 'form', campaign: campanhaDaUrl() }),
       keepalive: true,
     }).catch(() => {})
 
@@ -469,12 +482,14 @@ export default function Home() {
   const bookingUrl = `https://wa.me/5547997352380?text=${encodeURIComponent(
     'Olá, ScantelburyDevs. Gostaria de agendar um diagnóstico de 30 min sobre meu projeto.'
   )}`
+  const anuncioPago = /[?&](gclid|gbraid|wbraid)=|[?&]utm_medium=cpc(&|$)/.test(campanha)
+  // Quem veio de anúncio diz isso na mensagem: é o único jeito de reconhecer a origem dentro do WhatsApp.
   const nfseUrl = `https://wa.me/5547997352380?text=${encodeURIComponent(
-    'Olá, ScantelburyDevs. Quero integrar NFS-e Nacional ao meu sistema via API.'
+    `Olá, ScantelburyDevs. ${anuncioPago ? 'Vi o anúncio e quero' : 'Quero'} integrar NFS-e Nacional ao meu sistema via API.`
   )}`
-  const NOTAFACIL_API = 'https://www.emitirnotafacil.com.br/gateway'
-  const NOTAFACIL_SANDBOX = 'https://www.emitirnotafacil.com.br/sandbox'
-  const NOTAFACIL_DOCS = 'https://www.emitirnotafacil.com.br/docs'
+  // A origem segue junto para o NotaFácil, que a captura na chegada.
+  const NOTAFACIL_SANDBOX = `https://www.emitirnotafacil.com.br/sandbox${campanha}`
+  const NOTAFACIL_DOCS = `https://www.emitirnotafacil.com.br/docs${campanha}`
   const navSections = ['nfse', 'produtos', 'services', 'pricing', 'about'] as const
   const langLabel = (l: Lang) => (lang === 'pt'
     ? (l === 'pt' ? 'Idioma: português' : 'Idioma: inglês')
@@ -579,10 +594,10 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <a href={nfseUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto"
-              onClick={() => trackLead({ source: 'whatsapp', lang })}>
+              onClick={() => trackContact('whatsapp')}>
               <Button size="lg" className="w-full sm:w-auto">{tx(t.hero.cta1)}{' '}→</Button>
             </a>
-            <a href={NOTAFACIL_API} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+            <a href={NOTAFACIL_SANDBOX} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
               <Button variant="outline" size="lg" className="w-full sm:w-auto">{tx(t.hero.cta2)}{' '}↗</Button>
             </a>
           </div>
@@ -637,7 +652,7 @@ export default function Home() {
 
             <div className="flex flex-col gap-3">
               <a href={nfseUrl} target="_blank" rel="noopener noreferrer" className="sm:self-start"
-                onClick={() => trackLead({ source: 'whatsapp', lang })}>
+                onClick={() => trackContact('whatsapp')}>
                 <Button size="md" className="w-full sm:w-auto whitespace-nowrap">{tx(t.nfse.cta)}{' '}→</Button>
               </a>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
@@ -653,7 +668,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Exemplo real, o mesmo publicado em emitirnotafacil.com.br/gateway */}
+          {/* Roda como está: a chave é a pública do sandbox, que não emite nota */}
           <div className="reveal min-w-0 bg-navy border border-cyan/15 rounded-2xl overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between gap-3 px-4 md:px-5 py-3 border-b border-cyan/15 font-mono text-[11px] text-steel tracking-[0.04em]">
               <span><span className="text-cyan font-bold">POST</span> /v1/nfse</span>
@@ -661,19 +676,21 @@ export default function Home() {
             </div>
             <pre className="m-0 px-4 md:px-5 py-5 font-mono text-[11.5px] md:text-[12.5px] leading-[1.7] text-steel-light overflow-x-auto [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]" tabIndex={0}
               aria-label={lang === 'pt' ? 'Exemplo de chamada à API' : 'API call example'}>{`curl -X POST https://api.emitirnotafacil.com.br/v1/nfse \\
-  -H "Authorization: Bearer $API_KEY" \\
+  -H "Authorization: Bearer sk_test_sandbox_demo" \\
   -H "Content-Type: application/json" \\
   -d '{
+    "competencia": "2026-12",
     "tomador": {
-      "cnpj": "12345678000190",
+      "tipo": "PJ",
+      "documento": "12345678000190",
       "razao_social": "Cliente LTDA"
     },
     "servico": {
-      "descricao": "Consultoria em software",
+      "discriminacao": "Consultoria em software",
       "valor": 1500.00,
       "codigo_nbs": "01.01.01.10"
     },
-    "webhook_url": "https://seusistema.com/webhooks/nfse"
+    "webhook_url": "https://seusistema.example/webhooks/nfse"
   }'`}</pre>
             <div className="px-4 md:px-5 py-4 border-t border-white/[0.06] font-mono text-[11.5px] md:text-[12.5px] leading-[1.7] text-[#7BE3A6] break-words">
               {'{ "nota_id": "uuid", "status": "PROCESSANDO" }'}
@@ -681,6 +698,19 @@ export default function Home() {
             <p className="px-4 md:px-5 pb-4 font-mono text-[11px] md:text-[11.5px] text-steel leading-[1.6]">{tx(t.nfse.hook)}</p>
           </div>
         </div>
+
+        <dl className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10 mt-12 pt-10 border-t border-white/[0.06]">
+          {[
+            { t: t.nfse.q1t, d: t.nfse.q1d },
+            { t: t.nfse.q2t, d: t.nfse.q2d },
+            { t: t.nfse.q3t, d: t.nfse.q3d },
+          ].map(q => (
+            <div key={q.t.pt}>
+              <dt className="font-display font-[700] text-[15px] text-offwhite mb-2">{tx(q.t)}</dt>
+              <dd className="font-sans text-[14px] text-steel-light leading-[1.65]">{tx(q.d)}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* ── PRODUTOS ── */}
@@ -718,7 +748,7 @@ export default function Home() {
               url="https://www.emitirnotafacil.com.br"
               priority
               screenshot="/products/screenshots/notafacil.png"
-              techStack={['Go', 'Fiber', 'PostgreSQL', 'AWS KMS', 'Stripe']}
+              techStack={['Go', 'Fiber', 'PostgreSQL', 'Supabase', 'Stripe']}
               accent="cyan"
               lang={lang}
             />
@@ -783,7 +813,7 @@ export default function Home() {
             const techs = [
               'Go', 'Node.js', 'TypeScript', 'Next.js', 'React',
               'PostgreSQL', 'Redis', 'Supabase',
-              'AWS', 'GCP', 'Vercel', 'Docker',
+              'GCP', 'Vercel', 'Docker',
               'Stripe', 'OpenAI', 'Anthropic', 'RabbitMQ',
             ]
             // Duplica para criar loop infinito sem corte visual
@@ -917,7 +947,7 @@ export default function Home() {
                 : "Not sure which fits? Let's talk and decide together."}
             </p>
             <a href={bookingUrl} target="_blank" rel="noopener noreferrer"
-              onClick={() => trackLead({ source: 'whatsapp', lang })}>
+              onClick={() => trackContact('whatsapp')}>
               <Button size="md">{tx(t.pricing.cta)}</Button>
             </a>
           </div>

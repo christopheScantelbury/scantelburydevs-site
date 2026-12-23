@@ -45,6 +45,13 @@ for (const arquivo of readdirSync('src/content/posts').filter(f => f.endsWith('.
   })
 }
 
+// Já saiu na home um exemplo que a API recusava com 422 por falta de `competencia`.
+test('o exemplo de chamada da home tem os campos que a API exige', async () => {
+  const html = (await (await fetch(BASE)).text()).replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
+  const corpo = JSON.parse(html.match(/-d '(\{[\s\S]+?\})'<\/pre>/)[1])
+  assert.ok(corpo.competencia && corpo.tomador.documento && corpo.servico.discriminacao && corpo.servico.valor)
+})
+
 test('artigo inexistente responde 404', async () => {
   assert.equal((await fetch(`${BASE}/blog/nao-existe/`)).status, 404)
 })

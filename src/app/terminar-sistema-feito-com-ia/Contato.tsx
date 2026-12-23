@@ -3,15 +3,8 @@
 import { useState } from 'react'
 import { Button, Input, Select, Textarea } from '@/components/ui'
 import { trackContact, trackLead } from '@/lib/analytics'
+import { campanhaDaUrl } from '@/lib/campanha'
 import { WHATSAPP } from './contatos'
-
-const PARAMETROS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid']
-
-/** De qual anúncio veio a visita, lido da URL de entrada. Vazio quando não veio de campanha. */
-function campanhaDaUrl() {
-  const url = new URLSearchParams(window.location.search)
-  return PARAMETROS.filter(p => url.get(p)).map(p => `${p}=${url.get(p)}`).join(' ')
-}
 
 export function BotaoWhatsApp({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
